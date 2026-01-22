@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Личный кабинет менеджера автомастерской</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="app">
+        <!-- Шапка -->
+        <header class="header">
+            <h1>🔧 Личный кабинет менеджера автомастерской</h1>
+            <p class="header-subtitle">Распределение работы на период</p>
+        </header>
+
+        <!-- Панель действий -->
+        <div class="actions-panel">
+            <button class="btn btn-primary" onclick="app.showAddMechanicModal()">
+                ➕ Добавить механика
+            </button>
+            <button class="btn btn-secondary" onclick="app.showAddBrandModal()">
+                🚗 Добавить марку
+            </button>
+            <button class="btn btn-info" onclick="app.showBrandsListModal()">
+                📋 Список марок
+            </button>
+        </div>
+
+        <!-- Основной контент -->
+        <main class="main-content">
+            <div id="mechanics-container" class="mechanics-grid">
+                <!-- Карточки механиков будут добавлены через JavaScript -->
+                <div class="loading">Загрузка данных...</div>
+            </div>
+        </main>
+
+        <!-- Модальное окно добавления/редактирования механика -->
+        <div id="mechanic-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="mechanic-modal-title">Добавить механика</h2>
+                    <button class="modal-close" onclick="app.closeModal('mechanic-modal')">&times;</button>
+                </div>
+                <form id="mechanic-form" onsubmit="app.saveMechanic(event)">
+                    <input type="hidden" id="mechanic-id">
+                    <div class="form-group">
+                        <label for="mechanic-name">ФИО механика *</label>
+                        <input type="text" id="mechanic-name" required placeholder="Иванов Иван Иванович">
+                    </div>
+                    <div class="form-group">
+                        <label>Марки автомобилей</label>
+                        <div id="mechanic-brands" class="checkbox-group">
+                            <!-- Чекбоксы марок будут добавлены через JavaScript -->
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="app.closeModal('mechanic-modal')">Отмена</button>
+                        <button type="submit" class="btn btn-primary">Сохранить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Модальное окно добавления марки -->
+        <div id="brand-modal" class="modal">
+            <div class="modal-content modal-small">
+                <div class="modal-header">
+                    <h2>Добавить марку автомобиля</h2>
+                    <button class="modal-close" onclick="app.closeModal('brand-modal')">&times;</button>
+                </div>
+                <form id="brand-form" onsubmit="app.saveBrand(event)">
+                    <div class="form-group">
+                        <label for="brand-name">Название марки *</label>
+                        <input type="text" id="brand-name" required placeholder="Например: Lada">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="app.closeModal('brand-modal')">Отмена</button>
+                        <button type="submit" class="btn btn-primary">Добавить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Модальное окно списка марок -->
+        <div id="brands-list-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Список марок автомобилей</h2>
+                    <button class="modal-close" onclick="app.closeModal('brands-list-modal')">&times;</button>
+                </div>
+                <div id="brands-list" class="brands-list">
+                    <!-- Список марок будет добавлен через JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Модальное окно добавления задания -->
+        <div id="task-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Добавить задание на ТО</h2>
+                    <button class="modal-close" onclick="app.closeModal('task-modal')">&times;</button>
+                </div>
+                <form id="task-form" onsubmit="app.saveTask(event)">
+                    <input type="hidden" id="task-mechanic-id">
+                    <div class="form-group">
+                        <label for="task-brand">Марка автомобиля *</label>
+                        <select id="task-brand" required>
+                            <option value="">Выберите марку</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="task-operation">Наименование операции *</label>
+                        <input type="text" id="task-operation" required placeholder="Например: Замена масла">
+                    </div>
+                    <div class="form-group">
+                        <label for="task-complexity">Сложность *</label>
+                        <select id="task-complexity" required>
+                            <option value="">Выберите сложность</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="app.closeModal('task-modal')">Отмена</button>
+                        <button type="submit" class="btn btn-primary">Добавить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Модальное окно переноса задания -->
+        <div id="transfer-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Перенести задание</h2>
+                    <button class="modal-close" onclick="app.closeModal('transfer-modal')">&times;</button>
+                </div>
+                <form id="transfer-form" onsubmit="app.transferTask(event)">
+                    <input type="hidden" id="transfer-task-id">
+                    <div id="transfer-task-info" class="task-info">
+                        <!-- Информация о задании -->
+                    </div>
+                    <div class="form-group">
+                        <label for="transfer-mechanic">Выберите механика *</label>
+                        <select id="transfer-mechanic" required>
+                            <option value="">Выберите механика</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="app.closeModal('transfer-modal')">Отмена</button>
+                        <button type="submit" class="btn btn-primary">Перенести</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Модальное окно подтверждения -->
+        <div id="confirm-modal" class="modal">
+            <div class="modal-content modal-small">
+                <div class="modal-header">
+                    <h2 id="confirm-title">Подтверждение</h2>
+                    <button class="modal-close" onclick="app.closeModal('confirm-modal')">&times;</button>
+                </div>
+                <p id="confirm-message"></p>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="app.closeModal('confirm-modal')">Отмена</button>
+                    <button type="button" class="btn btn-danger" id="confirm-btn">Удалить</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Уведомления -->
+        <div id="notifications" class="notifications"></div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
